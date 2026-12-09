@@ -1,0 +1,182 @@
+# RBA and APRA Dashboard – Business Context
+
+## 1. Purpose
+
+The RBA and APRA Dashboard is a liquidity and market-intelligence tool for the teams managing DBS Australia's AUD liquidity (typically Treasury / ALM, Sydney).
+
+It brings together four views:
+
+- How much cash the Reserve Bank of Australia (RBA) is injecting into the banking system through Open Market Operations (OMO)
+- How much overall liquidity exists in the system (Exchange Settlement balances)
+- Which securities the RBA accepts as collateral
+- How DBS's Australian balance sheet compares with peer Asian banks (APRA data)
+
+## 2. Business Background
+
+Since 2025 the RBA has operated an **"ample reserves with full allotment"** system:
+
+- The RBA supplies as much cash (reserves) as banks demand through **full-allotment repo auctions** at its regular OMO.
+- Auctions are held **weekly, generally on Wednesday morning**.
+- OMO repos are priced at a **floating rate of cash rate target + 10 basis points**.
+- Reserves left in banks' Exchange Settlement accounts are remunerated at the **ES rate (cash rate target – 10 bps)**.
+
+For a bank like DBS Australia, OMO is a reliable backstop source of AUD funding. ES balance trends indicate whether system liquidity is tightening, which affects funding costs and the likelihood of needing OMO.
+
+## 3. Dashboard Tabs
+
+### 3.1 RBA OMO – Regular Open Market Operations Transaction Details
+
+| Item | Description |
+|---|---|
+| Content | Daily ES balances (total and surplus) alongside OMO dealing intention, OMO dealt, OMO amount, term and spreads |
+| Frequency | Daily (ES) / Weekly (OMO, Wednesdays) |
+| Business question | Should DBS bid at the next OMO, and how much? How did the system take up recent OMOs? |
+| Key fields | OMO Dealing Intention, OMO Dealt, OMO Amount ($M), OMO Term (days), OMO Floating Average Spread / Cutoff Spread (bps) |
+
+### 3.2 ES Balances – ES Balances / Regular Open Market Operations
+
+| Item | Description |
+|---|---|
+| Content | Bar chart of OMO volumes; line chart of Total ES Balance and Surplus ES Balance |
+| Frequency | Daily |
+| Business question | Is system liquidity rising or draining? |
+| Example insight | Total ES fell from ~$192bn (mid-Nov 2026) to ~$153bn (1 Dec 2026), signalling tightening liquidity and likely higher OMO demand |
+
+**Surplus ES Balance** refers to ES balances remaining after balances tied to open RBA repos.
+
+### 3.3 APRA Data – Selected Liabilities on Australian Books of Selected Individual ADIs
+
+| Item | Description |
+|---|---|
+| Content | NCD, MTN, Deposits and Total Resident Assets ($B) for DBS and peers (BOC, Mizuho, MUFG, OCBC, SMBC, UOB) |
+| Source | APRA monthly ADI statistics (published with a lag) |
+| Frequency | Monthly |
+| Business question | How does DBS's Australian funding mix and balance sheet size compare with peers? |
+| Typical use | Peer benchmarking, ALCO / management reporting |
+
+### 3.4 Securities – Eligible Securities
+
+| Item | Description |
+|---|---|
+| Content | RBA eligible collateral list: ISIN, Issuer, Maturity, Source category |
+| Source categories | ADI Securities; Foreign and Supras; Non-ADI Corporate and Other AAA |
+| Business question | Can the securities DBS holds be pledged to the RBA in a repo? |
+
+## 4. Daily Business Usage
+
+1. **Monitor system liquidity**: check day-on-day and week-on-week movement in Total / Surplus ES balances.
+2. **Prepare for the Wednesday OMO**: decide whether to participate, how much, and for what term.
+3. **Collateral readiness**: confirm that securities held are on the RBA eligible list and not close to maturity.
+4. **Peer benchmarking (monthly)**: compare funding mix and balance sheet size with peer banks for ALCO packs.
+
+## 5. Current Dashboard Assessment
+
+### 5.1 What Is Useful Today
+
+| Tab / Element | Why It Is Useful | Verdict |
+|---|---|---|
+| RBA OMO table – Total / Surplus ES Balance columns | Shows the day-by-day liquidity level in exact numbers; easy to export or quote in reports | Keep |
+| RBA OMO table – OMO Amount, Term, Floating Spread | Records each weekly OMO outcome; confirms pricing (cash rate + 10 bps) and take-up size | Keep |
+| RBA OMO table – Dealing Intention | Shows when DBS / the market intended to use OMO | Keep, once "OMO Dealt" is fixed |
+| ES Balances – Total vs Surplus ES line chart | Right idea: tracks the system liquidity trend | Keep the concept, fix the axis and date range |
+| ES Balances – OMO bar chart | Shows the weekly OMO pattern at a glance | Merge with the ES line chart |
+| APRA Data – peer table (NCD / MTN / Deposits / Assets) | Exact peer figures; useful for ALCO and management packs | Keep |
+| APRA Data – stacked bar chart | Shows each bank's funding mix | Keep, but sort and normalise (see section 6) |
+| Securities – eligible list with filters (Source / Issuer / ISIN) | Lets users quickly check whether a specific bond is RBA-eligible | Keep as a lookup, but not as the main view |
+
+**Summary:** the underlying data is valuable and covers the right topics (system liquidity, OMO, peers, collateral). The weakness is presentation. Users have to read raw tables and compare panels by eye, and nothing tells them what changed or what needs action today.
+
+### 5.2 Gaps and Issues
+
+| # | Observation | Impact |
+|---|---|---|
+| 1 | "OMO Dealt" shows 0 for all rows, even where Dealing Intention has values (e.g. 9,537 / 8,653) | Possible field mapping issue; verify during migration |
+| 2 | ES Balance chart y-axis starts at 0 for values of $150–200bn | A $40bn movement looks flat; trend is not visible |
+| 3 | ES chart shows Dec-25 dates and includes a dummy "Space" legend item | Date range / layout workaround; confusing to users |
+| 4 | OMO Fixed Average Rate and Fixed Cutoff Rate columns are always empty | RBA OMO is floating-rate only; columns add no value |
+| 5 | Securities tab defaults to 24/06/2026 and includes already-matured securities | Stale default; list is not linked to DBS holdings |
+| 6 | OMO volumes and ES balances are shown in separate panels | Cause and effect between OMO and liquidity is hard to see |
+
+## 6. If We Were to Redo the Dashboard
+
+### 6.1 Design Principles
+
+- **Answer "what changed and what do I do today" first.** Raw tables go further down, for drill-down.
+- **Show cause and effect together:** OMO activity and ES balances on one timeline.
+- **Link to DBS's own position:** holdings, funding and OMO usage, not just market-wide data.
+- **Default to the latest date**, with no stale default filters.
+- **Remove empty or unused fields**, such as the Fixed rate columns.
+
+### 6.2 Proposed Layout
+
+| Section | Content | Chart Type | Replaces |
+|---|---|---|---|
+| 1. KPI strip (top) | Latest Total ES, Surplus ES, day-on-day and week-on-week change, last OMO amount and spread, next OMO date | KPI tiles with sparklines and up/down indicators | Nothing (new) |
+| 2. Liquidity and OMO timeline | Total and Surplus ES as lines (zoomed y-axis), weekly OMO amounts as bars on a secondary axis, selectable date range | Combined line and bar chart | ES Balances tab (two separate panels) |
+| 3. OMO outstanding and maturity ladder | RBA repo outstanding over time; upcoming roll-offs by week | Area chart, plus a bar chart by maturity week | OMO "flow only" view |
+| 4. Collateral readiness | DBS holdings joined to the RBA eligible list: eligible value after haircut, maturity buckets (<1M, 1–3M, 3–12M, >1Y), flags for bonds maturing soon or no longer eligible | Stacked bar by maturity bucket, plus an exceptions table | Securities tab (raw list) |
+| 5. Peer benchmarking (APRA) | Total assets ranked; funding mix as 100% stacked bars; DBS vs peer median trend over months | Sorted horizontal bars, 100% stacked bars, line chart | APRA stacked bar chart |
+| 6. Detail tables (bottom / drill-down) | Daily ES and OMO table, eligible securities lookup, APRA peer table | Tables with export | Current tables (kept) |
+| 7. Alerts | ES drops more than X bn week-on-week; OMO spread changes; held collateral matures within 30 days or loses eligibility | Banner / email notification | Nothing (new) |
+
+### 6.3 Keep / Change / Drop Summary
+
+| Item | Action |
+|---|---|
+| ES balance and OMO data tables | **Keep** as drill-down |
+| Total vs Surplus ES line chart | **Change**: zoomed axis, combined with OMO bars |
+| Separate OMO bar chart | **Drop**: merged into the combined timeline |
+| OMO Fixed Average / Cutoff Rate columns | **Drop**: always empty (OMO is floating-rate only) |
+| "OMO Dealt" field | **Fix**: verify the source mapping |
+| "Space" dummy legend item | **Drop** |
+| APRA peer table | **Keep** |
+| APRA stacked bar chart | **Change**: sorted, 100% funding mix, and a trend over months |
+| Eligible securities list | **Change**: keep as a lookup, add the collateral readiness view linked to DBS holdings |
+| KPI strip, OMO outstanding, alerts | **Add** (new) |
+
+### 6.4 Dependencies for the Redesign
+
+- **DBS securities holdings feed:** needed for the collateral readiness view.
+- **RBA haircut schedule by security category:** needed for eligible value after haircut.
+- **Historical APRA monthly data:** needed for peer trends rather than a single snapshot.
+- **Business confirmation of the primary use case** (OMO bidding, collateral planning or ALCO reporting): needed to set build priority.
+
+## 7. Glossary
+
+| Term | Full Name | Meaning |
+|---|---|---|
+| RBA | Reserve Bank of Australia | Australia's central bank; sets the cash rate |
+| APRA | Australian Prudential Regulation Authority | Australian bank regulator; publishes ADI statistics |
+| OMO | Open Market Operations | RBA's regular repo auctions lending cash to banks |
+| ROMO | Regular Open Market Operations | Scheduled weekly OMO |
+| ES / ESA | Exchange Settlement balance / Exchange Settlement Account | A bank's cash account at the RBA, used to settle interbank payments |
+| ES rate | Exchange Settlement rate | Interest paid on ES balances (cash rate target – 10 bps) |
+| Repo | Repurchase Agreement | Sell securities for cash and buy them back later; effectively a secured loan |
+| ADI | Authorised Deposit-taking Institution | Bank or entity licensed by APRA to take deposits |
+| NCD | Negotiable Certificate of Deposit | Short-term tradeable bank debt |
+| MTN | Medium-Term Note | Bank debt typically with 1–10 year maturity |
+| ISIN | International Securities Identification Number | Unique 12-character security identifier |
+| Supras | Supranationals | Multinational institutions, e.g. World Bank, ADB, EIB |
+| IBRD | International Bank for Reconstruction and Development | Part of the World Bank Group |
+| AAA | Highest credit rating | "Non-ADI Corporate and Other AAA" = top-rated non-bank issuers |
+| Cash rate | RBA cash rate target | RBA policy interest rate; OMO is priced as a spread to it |
+| bps | Basis points | 1 bp = 0.01%; a "10.00" spread = 0.10% |
+| ALM | Asset Liability Management | Team managing balance sheet liquidity and interest rate risk |
+| ALCO | Asset Liability Committee | Management committee overseeing balance sheet risk |
+
+### Peer Banks
+
+| Abbreviation | Full Name |
+|---|---|
+| BOC | Bank of China |
+| MUFG | Mitsubishi UFJ Financial Group |
+| SMBC | Sumitomo Mitsui Banking Corporation |
+| OCBC | Oversea-Chinese Banking Corporation |
+| UOB | United Overseas Bank |
+| Mizuho | Mizuho Bank |
+
+## 8. References
+
+- RBA – Domestic Market Operations and Liquidity Facilities: https://www.rba.gov.au/mkt-operations/domestic-market-ops-and-standing-facilities.html
+- RBA – Open Market Operations technical notes: https://www.rba.gov.au/mkt-operations/resources/tech-notes/open-market-operations.html
+- RBA speech (Apr 2025) – The RBA's Monetary Policy Implementation System: https://www.rba.gov.au/speeches/2025/sp-ag-2025-04-02.html
